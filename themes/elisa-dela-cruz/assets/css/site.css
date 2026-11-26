@@ -362,9 +362,9 @@ html:not(.js) .copy-email,html.js .mailto-email{display:none!important}
 .tier-h{font-size:clamp(24px,2.6vw,32px);margin:clamp(48px,7vw,72px) 0 24px}
 .archive-work .filters+.tier-h,.archive-work .filters+.filters+.tier-h{margin-top:28px}
 .empty-note{color:var(--fg-muted);font-size:18px;margin-top:24px}
-.compact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--grid-gap)}
+.compact-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--grid-gap)}
 .compact{background:var(--cream-50);border:1px solid rgba(20,20,26,.12);border-radius:var(--radius-xl);overflow:hidden;color:var(--ink-900);display:flex;flex-direction:column}
-.compact .shot-img{aspect-ratio:16/10}
+.compact .shot-img{aspect-ratio:1200/705}
 .compact-body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:6px;flex:1}
 .compact h3{font-size:20px}
 .compact h3 a{text-decoration:none}
