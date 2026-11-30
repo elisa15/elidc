@@ -1223,7 +1223,7 @@
             "name": "home_testimonials",
             "aria-label": "",
             "type": "post_object",
-            "instructions": "Up to three. Ones without permission confirmed are skipped.",
+            "instructions": "Up to five. Up to three share one row; with more, the first two lead and the rest follow three across. Ones without permission confirmed are skipped.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {

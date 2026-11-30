@@ -277,6 +277,7 @@ section{position:relative}
 
 .testis{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .testis.three{grid-template-columns:repeat(3,1fr)}
+.testis+.testis{margin-top:24px}
 .testi{margin:0;border:1px solid var(--line);border-radius:var(--radius-xl);padding:clamp(26px,3vw,38px);background:var(--surface-raised)}
 .testi blockquote{margin:0 0 22px;font:italic 500 var(--fs-quote)/1.45 var(--font-serif)}
 .testis.three .testi blockquote{font-size:clamp(18px,1.5vw,20px)}

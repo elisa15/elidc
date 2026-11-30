@@ -21,7 +21,11 @@ foreach ( (array) edc_opt( 'home_testimonials', array() ) as $id ) {
 		$testimonials[] = $t;
 	}
 }
-$testimonials = array_slice( $testimonials, 0, 3 );
+$testimonials = array_slice( $testimonials, 0, 5 );
+// Up to three share one row. With more, the first two lead side by side and the rest follow three across.
+$rows = count( $testimonials ) > 3
+	? array( array_slice( $testimonials, 0, 2 ), array_slice( $testimonials, 2 ) )
+	: array( $testimonials );
 
 if ( ! $stats && ! $log && ! $testimonials ) {
 	return;
@@ -37,14 +41,14 @@ if ( ! $stats && ! $log && ! $testimonials ) {
     get_template_part( 'template-parts/common/stats', null, array( 'stats' => $stats ) );
     get_template_part( 'template-parts/common/commit-log', null, array( 'entries' => $log, 'visible' => $visible ) );
     ?>
-    <?php if ( $testimonials ) : ?>
-    <div class="testis<?php echo 3 === count( $testimonials ) ? ' three' : ''; ?>">
+    <?php foreach ( $testimonials ? $rows : array() as $row ) : ?>
+    <div class="testis<?php echo 3 === count( $row ) ? ' three' : ''; ?>">
       <?php
-      foreach ( $testimonials as $t ) {
+      foreach ( $row as $t ) {
         get_template_part( 'template-parts/common/testimonial', null, array( 'testimonial' => $t ) );
       }
       ?>
     </div>
-    <?php endif; ?>
+    <?php endforeach; ?>
   </div>
 </section>
