@@ -362,7 +362,7 @@
                     "name": "key",
                     "aria-label": "",
                     "type": "select",
-                    "instructions": "",
+                    "instructions": "Sets the anchor (#move) and the illustration beside the text.",
                     "required": 0,
                     "conditional_logic": 0,
                     "wrapper": {
@@ -371,8 +371,9 @@
                         "id": ""
                     },
                     "choices": {
-                        "build": "Build",
                         "move": "Move",
+                        "build": "Build",
+                        "connect": "Connect",
                         "rescue": "Rescue",
                         "care": "Look after"
                     },
@@ -403,6 +404,26 @@
                     "prepend": "",
                     "append": "",
                     "maxlength": ""
+                },
+                {
+                    "key": "field_edc_s_eng_chip",
+                    "label": "Chip label",
+                    "name": "chip",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Short label for the chip at the top of the page. Blank: the title.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "30",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": ""
                 },
                 {
                     "key": "field_edc_s_eng_who",
@@ -495,6 +516,26 @@
                     "elements": "",
                     "bidirectional": 0,
                     "bidirectional_target": []
+                },
+                {
+                    "key": "field_edc_s_eng_rel_lbl",
+                    "label": "Related link labels",
+                    "name": "related_labels",
+                    "aria-label": "",
+                    "type": "textarea",
+                    "instructions": "One per line, in the same order as Related projects, e.g. Winery with wine club. Describe the work so clients aren't named. Blank line: the project's name.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "rows": 3,
+                    "new_lines": ""
                 }
             ]
         },
@@ -665,6 +706,46 @@
                     "new_lines": ""
                 }
             ]
+        },
+        {
+            "key": "field_edc_s_cta_h",
+            "label": "Closing panel heading",
+            "name": "services_cta_heading",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Blank: Have a project in mind?",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_edc_s_cta_p",
+            "label": "Closing panel text",
+            "name": "services_cta_text",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Blank: Tell me what you're working with and where it's stuck. I'll tell you how I'd approach it.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "rows": 3,
+            "new_lines": ""
         }
     ],
     "location": [
@@ -690,5 +771,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1793938414
+    "modified": 1796353879
 }

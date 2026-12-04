@@ -2,7 +2,8 @@
 /**
  * Template Name: Services
  *
- * Night hero, engagements, process strip, agencies block and FAQ.
+ * Night hero with service chips, engagements as alternating rows with an
+ * illustration each, process strip, agencies block, FAQ and a closing panel.
  * Every block hides while empty. See docs/redesign/04-build-spec.md §3.
  *
  * @package elisa-dela-cruz
@@ -36,6 +37,9 @@ while ( have_posts() ) :
 	$terms_id    = $terms ? url_to_postid( $terms ) : 0;
 	$terms       = ( $terms_id && 'publish' === get_post_status( $terms_id ) ) ? $terms : '';
 	$contact_url = edc_contact_url();
+	$cta_heading = trim( (string) edc_field( 'services_cta_heading', '', $id ) );
+	$cta_text    = trim( (string) edc_field( 'services_cta_text', '', $id ) );
+	$work_url    = get_post_type_archive_link( 'project' );
 	?>
 <section class="page-hero">
   <div class="wrap">
@@ -43,6 +47,23 @@ while ( have_posts() ) :
     <h1><?php echo esc_html( '' !== $h1 ? $h1 : get_the_title() ); ?></h1>
     <?php if ( '' !== $lede ) : ?>
     <p class="lede"><?php echo edc_inline_html( $lede ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses. ?></p>
+    <?php endif; ?>
+    <?php
+    $chips = array();
+    foreach ( $engagements as $row ) {
+      $chip_key = isset( $row['key'] ) ? sanitize_key( $row['key'] ) : '';
+      if ( $chip_key ) {
+        $chip_label         = isset( $row['chip'] ) ? trim( (string) $row['chip'] ) : '';
+        $chips[ $chip_key ] = '' !== $chip_label ? $chip_label : trim( $row['title'] );
+      }
+    }
+    ?>
+    <?php if ( count( $chips ) > 1 ) : ?>
+    <nav class="svc-chips" aria-label="Services on this page">
+      <?php foreach ( $chips as $chip_key => $chip_label ) : ?>
+      <a href="#<?php echo esc_attr( $chip_key ); ?>"><?php echo esc_html( $chip_label ); ?></a>
+      <?php endforeach; ?>
+    </nav>
     <?php endif; ?>
   </div>
 </section>
@@ -109,48 +130,61 @@ while ( have_posts() ) :
 	<?php endif; ?>
 
 	<?php if ( $engagements ) : ?>
-<section class="sec light page-sec">
+<section class="sec light page-sec svc-sec">
   <div class="wrap">
-    <div class="engagements">
+    <div class="svc-rows">
 		<?php
+		$row_index = 0;
 		foreach ( $engagements as $row ) :
 			$key      = isset( $row['key'] ) ? sanitize_key( $row['key'] ) : '';
 			$who      = isset( $row['who'] ) ? trim( (string) $row['who'] ) : '';
 			$included = edc_lines( isset( $row['included'] ) ? $row['included'] : '' );
 			$runs     = isset( $row['process'] ) ? trim( (string) $row['process'] ) : '';
+			// One label per line, matched to Related projects by position; a blank line keeps the project's name.
+			$labels   = preg_split( '/\r\n|\r|\n/', isset( $row['related_labels'] ) ? (string) $row['related_labels'] : '' );
 			$related  = array();
-			foreach ( (array) ( isset( $row['related'] ) ? $row['related'] : array() ) as $rel ) {
+			foreach ( array_values( (array) ( isset( $row['related'] ) ? $row['related'] : array() ) ) as $n => $rel ) {
 				$rel_id = (int) ( is_object( $rel ) ? $rel->ID : $rel );
 				if ( $rel_id && 'publish' === get_post_status( $rel_id ) ) {
 					$project = edc_project( $rel_id );
 					if ( $project ) {
-						$related[] = $project;
+						$label           = isset( $labels[ $n ] ) ? trim( $labels[ $n ] ) : '';
+						$project['link'] = '' !== $label ? $label : ( $project['client'] ? $project['client'] : $project['title'] );
+						$related[]       = $project;
 					}
 				}
 			}
+			$flip = 1 === $row_index % 2;
+			++$row_index;
 			?>
-      <article class="engagement"<?php echo $key ? ' id="' . esc_attr( $key ) . '"' : ''; ?> data-reveal>
-        <header>
-          <?php if ( $key ) : ?><span class="eyebrow"><?php echo esc_html( '$ ' . $key ); ?></span><?php endif; ?>
+      <article class="svc-row<?php echo $flip ? ' flip' : ''; ?>"<?php echo $key ? ' id="' . esc_attr( $key ) . '"' : ''; ?> data-reveal>
+        <div class="svc-copy">
+          <?php if ( $key ) : ?><span class="svc-tag"><?php echo esc_html( '$ ' . $key ); ?></span><?php endif; ?>
           <h2><?php echo esc_html( trim( $row['title'] ) ); ?></h2>
-        </header>
 			<?php if ( '' !== $who ) : ?>
-        <div><h3>Who it's for</h3><p><?php echo esc_html( $who ); ?></p></div>
+          <p class="svc-who"><?php echo esc_html( $who ); ?></p>
 			<?php endif; ?>
-			<?php if ( $included ) : ?>
-        <div><h3>What's included</h3><ul><?php foreach ( $included as $item ) : ?><li><?php echo esc_html( $item ); ?></li><?php endforeach; ?></ul></div>
-			<?php endif; ?>
-			<?php if ( '' !== $runs ) : ?>
-        <div><h3>How it usually runs</h3><p><?php echo esc_html( $runs ); ?></p></div>
+			<?php if ( $included || '' !== $runs ) : ?>
+          <details class="svc-more">
+            <summary><?php echo esc_html( $included ? "What's included and how it runs" : 'How it runs' ); ?></summary>
+				<?php if ( $included ) : ?>
+            <ul><?php foreach ( $included as $item ) : ?><li><?php echo esc_html( $item ); ?></li><?php endforeach; ?></ul>
+				<?php endif; ?>
+				<?php if ( '' !== $runs ) : ?>
+            <p><?php echo esc_html( $runs ); ?></p>
+				<?php endif; ?>
+          </details>
 			<?php endif; ?>
 			<?php if ( $related ) : ?>
-        <p class="related">
+          <p class="related">
 				<?php foreach ( $related as $project ) : ?>
 					<?php $target = $project['url'] ? $project['url'] : get_post_type_archive_link( 'project' ) . '#project-' . $project['slug']; ?>
-          <a class="link-arrow" href="<?php echo esc_url( $target ); ?>"><?php echo esc_html( $project['client'] ? $project['client'] : $project['title'] ); ?> <span class="arr" aria-hidden="true">→</span></a>
+            <a class="link-arrow" href="<?php echo esc_url( $target ); ?>"><?php echo esc_html( $project['link'] ); ?> <span class="arr" aria-hidden="true">→</span></a>
 				<?php endforeach; ?>
-        </p>
+          </p>
 			<?php endif; ?>
+        </div>
+        <div class="svc-art"><?php get_template_part( 'template-parts/services/art', null, array( 'key' => $key ) ); ?></div>
       </article>
 		<?php endforeach; ?>
     </div>
@@ -198,7 +232,29 @@ while ( have_posts() ) :
 	<?php endif; ?>
 
 	<?php
-	get_template_part( 'template-parts/common/cta-strip', null, array( 'label' => 'Services' ) );
+	?>
+<section class="sec cta-panel-sec">
+  <div class="wrap">
+    <div class="cta-panel" data-reveal>
+      <span class="spark s1" aria-hidden="true">✦</span><span class="spark s2" aria-hidden="true">✦</span>
+      <h2><?php echo esc_html( '' !== $cta_heading ? $cta_heading : 'Have a project in mind?' ); ?></h2>
+      <p><?php echo esc_html( '' !== $cta_text ? $cta_text : "Tell me what you're working with and where it's stuck. I'll tell you how I'd approach it." ); ?></p>
+      <div class="ctas">
+		<?php
+		$has_modal = edc_should_show_section( 'show_contact_modal' );
+		$button    = edc_opt( 'nav_cta_label', 'Start a project' );
+		if ( $contact_url || $has_modal ) :
+			?>
+        <a class="btn btn-primary<?php echo $has_modal ? ' js-open-contact' : ''; ?>" href="<?php echo esc_url( $contact_url ? $contact_url : home_url( '/' ) ); ?>" data-ga-event="cta_start_project" data-ga-label="<?php echo esc_attr( 'Services ' . $button ); ?>"><?php echo esc_html( $button ); ?> <span class="arr" aria-hidden="true">→</span></a>
+		<?php endif; ?>
+		<?php if ( $work_url ) : ?>
+        <a class="btn btn-ghost" href="<?php echo esc_url( $work_url ); ?>">See my work</a>
+		<?php endif; ?>
+      </div>
+    </div>
+  </div>
+</section>
+	<?php
 endwhile;
 ?>
 </main>
